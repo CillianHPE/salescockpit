@@ -133,7 +133,7 @@ export function App() {
   return (
     <Box fill>
       <Header className="global-header" border={{ side: 'bottom', color: 'border-weak' }} pad={{ horizontal: 'xlarge', vertical: 'xsmall' }} flex={false}>
-        <Box direction="row" align="center" gap="medium"><img src="/assets/hpe-logo.svg" alt="HPE" width="48" height="24" /><Text><Text weight="bold">HPE</Text> Sales Cockpit</Text></Box>
+        <Box direction="row" align="center" gap="medium"><img src={`${import.meta.env.BASE_URL}assets/hpe-logo.svg`} alt="HPE" width="48" height="24" /><Text><Text weight="bold">HPE</Text> Sales Cockpit</Text></Box>
         <User size="small" aria-label="User" />
       </Header>
       <Box direction={breakpoint === 'xsmall' ? 'column' : 'row'} gap="xsmall" pad="xsmall" align="stretch" flex style={{ position: 'relative' }}>
@@ -153,7 +153,7 @@ export function App() {
           } : undefined}
           onSelect={() => { if (breakpoint === 'xsmall') setNavigationOpen(false); }}
           header={<Box direction="row" align="center" justify="between" pad={{ horizontal: 'xsmall', top: 'xsmall' }} gap="small">
-            {navigationOpen && <img src="/assets/hpe-wordmark.svg" alt="HPE" width="64" height="18.2857" />}
+            {navigationOpen && <img src={`${import.meta.env.BASE_URL}assets/hpe-wordmark.svg`} alt="HPE" width="64" height="18.2857" />}
             <Button icon={<Sidebar />} a11yTitle={navigationOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={navigationOpen} onClick={() => setNavigationOpen(!navigationOpen)} />
           </Box>}
           activeItem={page === 'Overview' ? 'Overview' : 'Accounts'}

@@ -3,7 +3,7 @@ Design to Code: turning HPE Figma designs into working prototypes built on the H
 
 ## Sales Cockpit
 
-Run `npm install` and `npm run dev`. The overview is based on [Dashboard - Overview](https://www.figma.com/design/mNCeAPPHJ2E8NtLaJlqSpM/Sales-Cockpit?node-id=217-11462). Data is a static transcription of the Figma example, not a live service. Account links filter the overview table; detail pages are not yet implemented. The Figma frame displays a count of 16 items but contains 15 account rows; the prototype preserves that discrepancy.
+Run `npm install` and `npm run dev`. Pushes to `main` deploy the built site to GitHub Pages through `.github/workflows/pages.yml`. The overview is based on [Dashboard - Overview](https://www.figma.com/design/mNCeAPPHJ2E8NtLaJlqSpM/Sales-Cockpit?node-id=217-11462). Data is a static transcription of the Figma example, not a live service. Account links filter the overview table; detail pages are not yet implemented. The Figma frame displays a count of 16 items but contains 15 account rows; the prototype preserves that discrepancy.
 
 The Accounts page (`#/accounts`) is based on [Data Collection - Accounts](https://www.figma.com/design/mNCeAPPHJ2E8NtLaJlqSpM/Sales-Cockpit?node-id=217-13402). Its chart has no numeric values in Figma, so bar values are approximated from the segment heights on the 4k axis and repeat each month; legend shares are the Figma text. The range toggle shows the last 1, 3 or 6 of the 6 scored months, the engagement score toggles re-sort or average the 10 Figma rows. Both pages share the page header and footer in `src/PageLayout.jsx`.
 
