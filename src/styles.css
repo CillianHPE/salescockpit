@@ -1,0 +1,11 @@
+html { scroll-behavior: smooth; }
+body { margin: 0; }
+.global-header { min-height: 60px; }
+.health-card { min-width: 315px; }
+.status-tile { min-width: 100px; }
+.accounts-table table { width: max-content; min-width: 100%; }
+.accounts-table th, .accounts-table td { white-space: nowrap; }
+@media (max-width: 700px) {
+  .global-header { padding-left: 12px; padding-right: 12px; }
+  .health-card { min-width: 0; }
+}
