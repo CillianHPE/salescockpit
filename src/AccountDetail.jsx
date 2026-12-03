@@ -64,9 +64,9 @@ function StatusBadge({ status }) {
 
 // Design explorations for showing health status below the page header and above the tabs.
 const healthVariants = [
-  { value: 'current', label: 'Current: badge' },
-  { value: 'indicator', label: 'A: Status line' },
-  { value: 'banner-compact', label: 'B: Compact banner' },
+  { value: 'banner-compact', label: 'A: Compact banner' },
+  { value: 'indicator', label: 'B: Status line' },
+  { value: 'current', label: 'C: Badge' },
 ];
 const healthLevels = { 'At risk': 'critical', Neutral: 'warning', Healthy: 'ok', 'Not scored': 'unknown' };
 function HealthScore({ size = 'xlarge' }) {
@@ -107,9 +107,11 @@ function HealthStatus({ variant, slug }) {
         background={accountStatuses[status].background} pad="small" style={{ rowGap: edge.xxsmall }}
       >
         <Box gap="4xsmall">
-          <StatusLabel status={level} label={<Text size="large" {...strong}>{score == null ? 'Health not scored' : `${status} health`}</Text>} />
+          <StatusLabel status={level} label={<Text size="large" {...strong}>{status}</Text>} />
           <Text size="small">
-            {score != null && <>Score <Text size="small" {...strong}>{score}</Text> of 100 · </>}{reason}
+            {score == null
+              ? 'No health score yet'
+              : <>Health score <Text size="small" {...strong}>{score}</Text> of 100 · {reason}</>}
           </Text>
         </Box>
         <Anchor size="small" href={`#/accounts/${slug}/summary`} label="View health details" />
@@ -519,7 +521,7 @@ export function AccountDetail({ slug, tab }) {
   const [variant, setVariant] = useState(() => {
     const saved = new URLSearchParams(window.location.search).get('health')
       || window.sessionStorage.getItem('healthVariant');
-    return healthVariants.some(({ value }) => value === saved) ? saved : 'current';
+    return healthVariants.some(({ value }) => value === saved) ? saved : healthVariants[0].value;
   });
   const chooseVariant = value => { window.sessionStorage.setItem('healthVariant', value); setVariant(value); };
   const activeIndex = Math.max(tabs.findIndex(({ slug }) => slug === tab), 0);
