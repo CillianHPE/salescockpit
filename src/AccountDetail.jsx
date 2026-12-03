@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   Anchor, Box, Button, Chart, DataChart, DataTable, Grid, Heading, List, Menu, Meter,
   Notification, ResponsiveContext, Select, Tab, Tabs, Tag, Text, ToggleGroup,
@@ -37,10 +37,90 @@ function TabBody(props) {
   return <Box gap="xlarge" pad={{ top: 'small' }} flex={false} {...props} />;
 }
 
+// A bar Meter that fills its container. grommet stretches a "full" size meter from a fixed
+// 288px drawing, which distorts rounded ends, so the measured width is passed instead.
+function WideMeter({ thickness, ...rest }) {
+  const ref = useRef();
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <Box ref={ref} fill="horizontal" height={edge[thickness]} flex={false}>
+      {width > 0 && <Meter type="bar" size={`${width}px`} thickness={thickness} {...rest} />}
+    </Box>
+  );
+}
+
 function StatusBadge({ status }) {
   return (
     <Box background={accountStatuses[status].background} round="xxsmall" pad={{ horizontal: 'xxsmall', vertical: '4xsmall' }} flex={false}>
       <Text size="xsmall" {...strong}>{status}</Text>
+    </Box>
+  );
+}
+
+// Design explorations for showing health status below the page header and above the tabs.
+const healthVariants = [
+  { value: 'current', label: 'Current: badge' },
+  { value: 'indicator', label: 'A: Status line' },
+  { value: 'banner-compact', label: 'B: Compact banner' },
+];
+const healthLevels = { 'At risk': 'critical', Neutral: 'warning', Healthy: 'ok', 'Not scored': 'unknown' };
+function HealthScore({ size = 'xlarge' }) {
+  const { health } = useDetail();
+  return (
+    <Box direction="row" align="baseline" gap="4xsmall" responsive={false} flex={false}>
+      <Text size={size} {...strong}>{health.score ?? '--'}</Text>
+      <Text size="small">of 100</Text>
+    </Box>
+  );
+}
+
+function HealthStatus({ variant, slug }) {
+  const { account, health } = useDetail();
+  const { status, score } = health;
+  const level = healthLevels[status];
+
+  if (variant === 'indicator') {
+    return (
+      <Box direction="row" align="center" gap="medium" wrap style={{ rowGap: edge.xxsmall }}>
+        <Box direction="row" align="center" gap="small" responsive={false}>
+          <StatusLabel status={level} label={<Text {...strong}>{status}</Text>} />
+          <Box width="1px" height={edge.medium} background="border-weak" flex={false} />
+          <Box direction="row" align="baseline" gap="xxsmall" responsive={false}>
+            <Text>Health score</Text>
+            <HealthScore size="medium" />
+          </Box>
+        </Box>
+      </Box>
+    );
+  }
+
+  if (variant === 'banner-compact') {
+    const reason = health.notes[0].map(([text]) => text).join('');
+    return (
+      <Box
+        direction="row" align="center" gap="large" wrap round="xsmall" alignSelf="start"
+        background={accountStatuses[status].background} pad="small" style={{ rowGap: edge.xxsmall }}
+      >
+        <Box gap="4xsmall">
+          <StatusLabel status={level} label={<Text size="large" {...strong}>{score == null ? 'Health not scored' : `${status} health`}</Text>} />
+          <Text size="small">
+            {score != null && <>Score <Text size="small" {...strong}>{score}</Text> of 100 · </>}{reason}
+          </Text>
+        </Box>
+        <Anchor size="small" href={`#/accounts/${slug}/summary`} label="View health details" />
+      </Box>
+    );
+  }
+
+  return (
+    <Box direction="row" align="center" gap="xsmall" wrap>
+      <StatusBadge status={account.status} />
+      <Text>{account.meta}</Text>
     </Box>
   );
 }
@@ -92,8 +172,8 @@ function ScoreCard({ title }) {
           </Box>
         </Box>
         <Box gap="xxsmall">
-          <Meter
-            type="bar" size="full" thickness="3xsmall" round
+          <WideMeter
+            thickness="3xsmall" round
             values={[{ value: health.score || 0, color: accountStatuses[health.status].color }]}
             aria-label={`${title} score ${health.score ?? 'not available'} of 100`}
           />
@@ -135,9 +215,9 @@ function Summary() {
             {snapshot.stats.map(({ label, value, suffix }) => (
               <Box key={label}>
                 <Text size="small" {...strong}>{label}</Text>
-                <Box direction="row" align="center" gap="xxsmall" responsive={false}>
+                <Box direction="row" align="end" gap="xxsmall" responsive={false}>
                   <Text size="3xl" {...strong}>{value}</Text>
-                  <Text size="small">{suffix}</Text>
+                  <Box pad={{ bottom: '3xsmall' }}><Text size="small">{suffix}</Text></Box>
                 </Box>
               </Box>
             ))}
@@ -250,8 +330,8 @@ function UserEngagement() {
         <SectionHeader level={3} title="Engagement tier distribution">
           <RangeToggle label="Engagement tier time range" initial="6 months" />
         </SectionHeader>
-        <Meter
-          type="bar" size="full" thickness="xsmall" round max={tierMeter.max}
+        <WideMeter
+          thickness="xsmall" round max={tierMeter.max}
           values={tierMeter.tiers.map(({ value, color, label }) => ({ value, color, label }))}
           aria-label="Engagement tier distribution"
         />
@@ -304,7 +384,7 @@ function StatusLabel({ status, label, reverse }) {
   return (
     <Box direction={reverse ? 'row-reverse' : 'row'} align="center" gap="3xsmall" responsive={false}>
       <Icon color={color} size="small" />
-      <Text>{label}</Text>
+      {typeof label === 'string' ? <Text>{label}</Text> : label}
     </Box>
   );
 }
@@ -436,6 +516,12 @@ const content = {
 export function AccountDetail({ slug, tab }) {
   const detail = getAccountDetail(slug);
   const { account } = detail;
+  const [variant, setVariant] = useState(() => {
+    const saved = new URLSearchParams(window.location.search).get('health')
+      || window.sessionStorage.getItem('healthVariant');
+    return healthVariants.some(({ value }) => value === saved) ? saved : 'current';
+  });
+  const chooseVariant = value => { window.sessionStorage.setItem('healthVariant', value); setVariant(value); };
   const activeIndex = Math.max(tabs.findIndex(({ slug }) => slug === tab), 0);
   return (
     <DetailContext.Provider value={detail}>
@@ -446,10 +532,7 @@ export function AccountDetail({ slug, tab }) {
       actions={<Menu label="Actions" items={[]} />}
     >
       <Box gap="medium" flex={false}>
-        <Box direction="row" align="center" gap="xsmall" wrap>
-          <StatusBadge status={account.status} />
-          <Text>{account.meta}</Text>
-        </Box>
+        <HealthStatus variant={variant} slug={slug} />
         <Tabs
           justify="start"
           activeIndex={activeIndex}
@@ -466,6 +549,17 @@ export function AccountDetail({ slug, tab }) {
         </Tabs>
       </Box>
     </PageLayout>
+    <Box
+      style={{ position: 'fixed', right: edge.medium, bottom: edge.medium, zIndex: 2 }}
+      background="background-front" elevation="medium" round="small" pad="small" gap="3xsmall" width="small"
+    >
+      <Text size="small" {...strong}>Health status exploration</Text>
+      <Select
+        a11yTitle="Health status exploration" size="small"
+        options={healthVariants} labelKey="label" valueKey={{ key: 'value', reduce: true }}
+        value={variant} onChange={({ value }) => chooseVariant(value)}
+      />
+    </Box>
     </DetailContext.Provider>
   );
 }

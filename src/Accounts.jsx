@@ -21,9 +21,9 @@ export function Kpi({ title, value, suffix, detail }) {
     <Card gap="xsmall">
       <Text size="large" weight={500} color="text-strong">{title}</Text>
       <Box gap="xxsmall">
-        <Box direction="row" align="center" gap="xxsmall" responsive={false}>
+        <Box direction="row" align="end" gap="xxsmall" responsive={false}>
           <Text size="3xl" weight={500} color="text-strong">{value}</Text>
-          {suffix && <Text>{suffix}</Text>}
+          {suffix && <Box pad={{ bottom: '3xsmall' }}><Text size="small">{suffix}</Text></Box>}
         </Box>
         <Text>{detail}</Text>
       </Box>
