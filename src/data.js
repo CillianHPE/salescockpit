@@ -20,6 +20,7 @@ export const accounts = [
 }));
 
 export const actions = [
+  ['MERIDIAN BANK', 'At risk'],
   ['Harbor Bank', 'At risk'],
   ['Sunfield Brands', 'At risk'],
   ['Kestrel Information Systems', 'Neutral'],
@@ -47,15 +48,21 @@ export const tierMonths = [
   ['May', 'May'], ['June', 'Jun'], ['July', 'Jul'], ['August', 'Aug'], ['September', 'Sep'], ['October', 'Oct'],
 ].map(([label, short]) => ({ label, short }));
 
+// Tiers follow the score: 50 and above is Active, 25 and above is At-risk, below is Inactive.
+// No user is a Power user, matching the "Power users 0" KPI. Last access dates are sample values.
+const tierFor = score => (score >= 50 ? 'Active' : score >= 25 ? 'At-risk' : 'Inactive');
+
 export const engagementScores = [
-  ['MERIDIAN BANK', 'T6ggNdXQ@meridian.example', 62.4],
-  ['Lakeside College', 'FGzTTdYa@lakeside.example', 87.1],
-  ['Lakeside College', 's7fT5SfK@lakeside.example', 34.8],
-  ['Crestline Bank LTD', 'Tf6AbNfV@crestline.example', 95.6],
-  ['BLUEWATER TANKERS MANAGEMENT INC.', 'Mxany62H@bluewater.example', 18.3],
-  ['Crestline Bank LTD', 'HEnWLnpE@crestline.example', 73.9],
-  ['Polaris Telecom (GR)', '2ueq7RQw@polaris.example', 46.2],
-  ['Polaris Telecom (GR)', 'bXF7Jdue@polaris.example', 8.7],
-  ['Crestline Bank LTD', 'MmNcWEat@crestline.example', 59.5],
-  ['Crestline Bank LTD', '9cwbkEHq@crestline.example', 100],
-].map(([account, user, score]) => ({ id: user, account, role: 'Admin', user, score }));
+  ['MERIDIAN BANK', 'T6ggNdXQ@meridian.example', 'Admin', 62.4, '2026-10-26'],
+  ['Lakeside College', 'FGzTTdYa@lakeside.example', 'Admin', 87.1, '2026-10-27'],
+  ['Lakeside College', 's7fT5SfK@lakeside.example', 'User', 34.8, '2026-07-16'],
+  ['Crestline Bank LTD', 'Tf6AbNfV@crestline.example', 'Admin', 95.6, '2026-10-28'],
+  ['BLUEWATER TANKERS MANAGEMENT INC.', 'Mxany62H@bluewater.example', 'Admin', 18.3, 'Never'],
+  ['Crestline Bank LTD', 'HEnWLnpE@crestline.example', 'User', 73.9, '2026-10-19'],
+  ['Polaris Telecom (GR)', '2ueq7RQw@polaris.example', 'Admin', 46.2, '2026-08-11'],
+  ['Polaris Telecom (GR)', 'bXF7Jdue@polaris.example', 'Admin', 8.7, 'Never'],
+  ['Crestline Bank LTD', 'MmNcWEat@crestline.example', 'Admin', 59.5, '2026-10-12'],
+  ['Crestline Bank LTD', '9cwbkEHq@crestline.example', 'Admin', 100, '2026-10-28'],
+].map(([account, user, role, score, lastAccess]) => ({
+  id: user, account, role, user, score, tier: tierFor(score), lastAccess,
+}));

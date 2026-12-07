@@ -46,10 +46,15 @@ const nextSteps = [
   { title: 'Review IP access rule configuration', detail: 'Check which IP addresses have access.' },
 ];
 
-const anomalies = [
-  { title: 'Excessive logins', detail: 'Flagged by Alex Morgan' },
-  { title: 'High login frequency', detail: 'Flagged by Jordan Lee' },
-];
+const securityGaps = ['MFA not configured', 'No IP access rules configured'];
+
+const permissionAnomalies = 'No unusual admin grants, bulk role grants or bulk role removals detected (Sep 15 – Oct 14).';
+
+const loginAnomalies = {
+  flagged: 2,
+  scored: 37,
+  flags: [{ title: 'Excessive logins', users: 1 }, { title: 'High login frequency', users: 1 }],
+};
 
 const userKpis = [
   { title: 'Users', value: '37', active: '5', rest: ' · 32 dormant' },
@@ -164,7 +169,7 @@ export const accountSlug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-'
 
 // The Northwind Telecom record as designed in Figma.
 const figmaRecord = {
-  account, health, snapshot, nextSteps, anomalies, userKpis, logins, tierMeter, loginActivity,
+  account, health, snapshot, nextSteps, securityGaps, permissionAnomalies, loginAnomalies, userKpis, logins, tierMeter, loginActivity,
   activeUsersNote, activeUsers, adoptionChecks, provisionedApps, serviceLaunches, appEngagement,
   configuration, subscriptions,
   adoptionBanner: { status: 'critical', message: 'Low adoption score' },
@@ -186,10 +191,13 @@ const extraAccounts = [{
 const aliases = { 'lakeside-college': 'lakeside-college-hpe-greenlake' };
 
 const cities = ['Athens, Greece', 'Thessaloniki, Greece', 'Piraeus, Greece', 'Heraklion, Greece', 'Patras, Greece'];
-const people = ['Alex Morgan', 'Jordan Lee', 'Eleni Papadaki', 'Nikos Georgiou', 'Maria Ioannou'];
 const anomalyTitles = ['Excessive logins', 'High login frequency', 'Unusual sign-in location', 'Multiple failed sign-ins'];
 const roleNames = ['Private Cloud AI Administrator:…', 'Private Cloud AI Cloud Administrator:…', 'Workspace Administrator:…'];
 const appNames = ['OpsRamp', 'PCAI', 'Data Services'];
+const gapCopy = {
+  'MFA enabled': 'MFA not configured',
+  'IP access rules': 'No IP access rules configured',
+};
 const nextStepCopy = {
   'MFA enabled': nextSteps[0],
   'IP access rules': nextSteps[1],
@@ -268,6 +276,8 @@ function sampleDetail(base) {
   const inactiveShare = Math.round((100 - powerShare - activeShare) * 0.4);
   const tierShares = [inactiveShare, 100 - powerShare - activeShare - inactiveShare, powerShare, activeShare];
 
+  const flags = shuffle(anomalyTitles).slice(0, int(1, 2)).map(title => ({ title, users: int(1, 3) }));
+
   let share = int(5, 30);
   const paidCount = Math.min(base.paid, 6);
 
@@ -302,7 +312,9 @@ function sampleDetail(base) {
     nextSteps: (open.length ? open : sampleConfiguration).slice(0, 2).map(({ title, detail }) => (
       nextStepCopy[title] || { title: `Review ${title.toLowerCase()}`, detail }
     )),
-    anomalies: shuffle(anomalyTitles).slice(0, int(1, 2)).map(title => ({ title, detail: `Flagged by ${pick(people)}` })),
+    securityGaps: open.map(({ title }) => gapCopy[title] || `${title} not configured`),
+    permissionAnomalies,
+    loginAnomalies: { flagged: flags.reduce((sum, flag) => sum + flag.users, 0), scored: users, flags },
     userKpis: [
       { title: 'Users', value: String(users), active: String(usersActive), rest: ` · ${users - usersActive} dormant` },
       { title: 'Administrators', value: String(admins), active: String(adminsActive), rest: ` · ${admins - adminsActive} dormant` },

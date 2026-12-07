@@ -7,14 +7,18 @@ export function Card(props) {
   return <Box background="background-back" round="medium" pad="medium" {...props} />;
 }
 
-export function SectionHeader({ title, subtitle, level = 2, children }) {
+// The upper right is reserved for actions. View controls (children) sit on the left, under the title.
+export function SectionHeader({ title, subtitle, level = 2, actions, children }) {
   return (
-    <Box direction="row" align="center" justify="between" gap="xsmall" wrap style={{ rowGap: edge.xsmall }}>
-      <Box>
-        <Heading level={level} margin="none">{title}</Heading>
-        {subtitle && <Text>{subtitle}</Text>}
+    <Box gap="xsmall">
+      <Box direction="row" align="center" justify="between" gap="xsmall" wrap style={{ rowGap: edge.xsmall }}>
+        <Box>
+          <Heading level={level} margin="none">{title}</Heading>
+          {subtitle && <Text>{subtitle}</Text>}
+        </Box>
+        {actions}
       </Box>
-      {children}
+      {children && <Box direction="row" align="center" gap="xsmall">{children}</Box>}
     </Box>
   );
 }

@@ -1,136 +1,79 @@
-import { useMemo, useState } from 'react';
 import {
-  Anchor, Box, DataChart, DataTable, Grid, Text, ToggleGroup,
+  Anchor, Box, Data, DataFilters, DataSearch, DataSummary, DataTable, Meter, Text, Toolbar,
 } from 'grommet';
+import {
+  StatusCritical, StatusGood, StatusUnknown, StatusWarning,
+} from '@hpe-design/icons-grommet';
 import { PageLayout } from './PageLayout';
-import { Card, Legend, SectionHeader } from './shared';
 import { accountHref } from './detailData';
-import { engagementScores, engagementTiers, kpis, tierMonths } from './data';
+import { accounts } from './data';
 
-const ranges = { '30 days': 1, '3 months': 3, '6 months': 6, '12 months': 12 };
-const scoreViews = ['Most engaged users', 'Least engaged admins', 'Average engagement score'];
-const accountColumn = {
-  property: 'account', header: 'Account', primary: true,
-  render: row => <Anchor href={accountHref(row.account)} label={row.account} />,
+export const statusIcons = {
+  'At risk': StatusCritical,
+  Neutral: StatusWarning,
+  Healthy: StatusGood,
+  'Not scored': StatusUnknown,
 };
-const formatScore = value => value.toFixed(1);
-const formatAxis = value => (value && value % 1000 === 0 ? `${value / 1000}k` : value.toLocaleString());
+export const statusColors = {
+  'At risk': 'status-critical',
+  Neutral: 'status-warning',
+  Healthy: 'status-ok',
+  'Not scored': 'status-unknown',
+};
 
-export function Kpi({ title, value, suffix, detail }) {
+function Status({ status }) {
+  const Icon = statusIcons[status];
   return (
-    <Card gap="xsmall">
-      <Text size="large" weight={500} color="text-strong">{title}</Text>
-      <Box gap="xxsmall">
-        <Box direction="row" align="end" gap="xxsmall" responsive={false}>
-          <Text size="3xl" weight={500} color="text-strong">{value}</Text>
-          {suffix && <Box pad={{ bottom: '3xsmall' }}><Text size="small">{suffix}</Text></Box>}
+    <Box direction="row" align="center" gap="3xsmall" responsive={false}>
+      <Icon color={statusColors[status]} size="small" /><Text>{status}</Text>
+    </Box>
+  );
+}
+
+const columns = [
+  { property: 'name', header: 'Account', primary: true, render: row => <Anchor href={accountHref(row.name)} label={row.name} /> },
+  {
+    property: 'score', header: 'Health score',
+    render: row => (
+      <Box direction="row" align="center" gap="xsmall" responsive={false}>
+        <Box flex={false}>
+          <Meter type="bar" size="5xsmall" thickness="4xsmall" values={[{ value: row.score || 0, color: statusColors[row.status] }]} />
         </Box>
-        <Text>{detail}</Text>
+        <Text>{row.score == null ? '--' : `${row.score}%`}</Text>
       </Box>
-    </Card>
-  );
-}
+    ),
+  },
+  { property: 'status', header: 'Account status', render: row => <Status status={row.status} /> },
+  { property: 'paid', header: 'Paid subscription', align: 'end' },
+  { property: 'renewal', header: 'Renewal' },
+  { property: 'devices', header: 'Devices' },
+  { property: 'lastLogin', header: 'Last login' },
+  { property: 'industry', header: 'Industry' },
+  { property: 'adoption', header: 'User adoption status' },
+];
 
-function TierDistribution() {
-  const [range, setRange] = useState('6 months');
-  const months = tierMonths.slice(-ranges[range]);
-  const data = months.map(month => ({
-    month: month.label,
-    ...Object.fromEntries(engagementTiers.map(tier => [tier.property, tier.value])),
-  }));
-  const period = months.length > 1
-    ? `${months[0].short} – ${months[months.length - 1].short} 2026`
-    : `${months[0].short} 2026`;
-
-  return (
-    <Box gap="small">
-      <SectionHeader title="Engagement tier distribution" subtitle={`Scored monthly · ${period}`}>
-        <ToggleGroup
-          a11yTitle="Time range"
-          options={Object.keys(ranges)}
-          value={range}
-          onToggle={event => event.value && setRange(event.value)}
-        />
-      </SectionHeader>
-      <DataChart
-        a11yTitle="Engagement tier distribution by month"
-        data={data}
-        series={[
-          { property: 'month', label: 'Month' },
-          ...engagementTiers.map(({ property, label }) => ({ property, label, render: formatAxis })),
-        ]}
-        chart={[{
-          type: 'bars',
-          thickness: 'xlarge',
-          property: engagementTiers.map(({ property, color }) => ({ property, color })),
-        }]}
-        axis={{ x: { property: 'month', granularity: 'fine' }, y: { property: engagementTiers[0].property, granularity: 'fine' } }}
-        guide={{ y: { granularity: 'fine' } }}
-        size={{ width: 'fill', height: 'xsmall' }}
-        detail
-      />
-      <Legend items={engagementTiers} />
-    </Box>
-  );
-}
-
-function EngagementScore() {
-  const [view, setView] = useState(scoreViews[0]);
-  const averages = useMemo(() => Object.values(engagementScores.reduce((groups, { account, score }) => {
-    const group = groups[account] || { account, users: 0, total: 0 };
-    return { ...groups, [account]: { ...group, users: group.users + 1, total: group.total + score } };
-  }, {})).map(group => ({ ...group, score: group.total / group.users })), []);
-
-  const average = view === scoreViews[2];
-  const rows = average
-    ? averages
-    : view === scoreViews[1]
-      ? engagementScores.filter(row => row.role === 'Admin').sort((a, b) => a.score - b.score)
-      : engagementScores;
-  const columns = average
-    ? [
-      accountColumn,
-      { property: 'users', header: 'Users', align: 'end' },
-      { property: 'score', header: 'Average score', align: 'end', render: row => formatScore(row.score) },
-    ]
-    : [
-      accountColumn,
-      { property: 'role', header: 'Role' },
-      { property: 'user', header: 'Users (masked)' },
-      { property: 'score', header: 'Score', align: 'end', render: row => formatScore(row.score) },
-    ];
-
-  return (
-    <Box gap="small">
-      <SectionHeader title="Engagement score">
-        <ToggleGroup
-          a11yTitle="Engagement score view"
-          options={scoreViews}
-          value={view}
-          onToggle={event => event.value && setView(event.value)}
-        />
-      </SectionHeader>
-      <Box overflow={{ horizontal: 'auto' }}>
-        <DataTable
-          key={average ? 'average' : 'users'}
-          columns={columns}
-          data={rows}
-          primaryKey={average ? 'account' : 'id'}
-          verticalAlign="top"
-        />
-      </Box>
-    </Box>
-  );
-}
-
+// The hub of the hub and spoke navigation: pick an account here to open its details page.
 export function Accounts() {
   return (
     <PageLayout title="Accounts">
-      <Grid columns={{ count: 'fit', size: 'xsmall' }} gap="small">
-        {kpis.map(kpi => <Kpi key={kpi.title} {...kpi} />)}
-      </Grid>
-      <TierDistribution />
-      <EngagementScore />
+      <Data
+        data={accounts}
+        properties={{
+          name: { label: 'Account', filter: false },
+          status: { label: 'Account status', options: Object.keys(statusIcons) },
+          industry: { label: 'Industry' },
+          adoption: { label: 'User adoption status' },
+        }}
+      >
+        <Toolbar>
+          <DataSearch />
+          <DataFilters layer />
+        </Toolbar>
+        <DataSummary />
+        <Box className="accounts-table" overflow={{ horizontal: 'auto' }}>
+          <DataTable columns={columns} primaryKey="name" verticalAlign="top" />
+        </Box>
+      </Data>
     </PageLayout>
   );
 }

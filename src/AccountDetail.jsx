@@ -204,11 +204,17 @@ function ActionRows({ items, leading, action }) {
   );
 }
 
-function Summary() {
-  const { snapshot, nextSteps, anomalies } = useDetail();
+function Summary({ slug }) {
+  const { snapshot, nextSteps, securityGaps, permissionAnomalies, loginAnomalies } = useDetail();
   const narrow = useNarrow();
   return (
     <TabBody>
+      {securityGaps.length > 0 && (
+        <Notification
+          status="warning"
+          message={`${securityGaps.length} security configuration ${securityGaps.length === 1 ? 'gap' : 'gaps'}: ${securityGaps.join(', ')}`}
+        />
+      )}
       <Grid columns={narrow ? '100%' : ['1/3', 'flex']} gap="small">
         <ScoreCard title="Health" />
         <Card gap="medium">
@@ -235,7 +241,18 @@ function Summary() {
         <SectionHeader title="Permission anomalies">
           <RangeToggle label="Permission anomalies time range" initial="30 days" />
         </SectionHeader>
-        <ActionRows items={anomalies} leading={() => <StatusCritical color="status-critical" size="small" />} />
+        <Text>{permissionAnomalies}</Text>
+      </Box>
+      <Box gap="small">
+        <SectionHeader
+          title="Login anomalies"
+          subtitle={`${loginAnomalies.flagged} of ${loginAnomalies.scored} scored users flagged`}
+          actions={<Anchor href={`#/accounts/${slug}/user-engagement`} label="View users" />}
+        />
+        <ActionRows
+          items={loginAnomalies.flags.map(({ title, users }) => ({ title, detail: `${users} ${users === 1 ? 'user' : 'users'}` }))}
+          leading={() => <StatusCritical color="status-critical" size="small" />}
+        />
       </Box>
       <ScoreCard title="Industry peer benchmarking" />
     </TabBody>
@@ -313,11 +330,9 @@ function UserEngagement() {
       <Grid columns={narrow ? '100%' : { count: 3, size: 'auto' }} gap="small">
         {userKpis.map(kpi => <UserKpi key={kpi.title} {...kpi} />)}
         <Card gap="xsmall">
-          <Box direction="row" align="start" justify="between" gap="small">
-            <Text size="large" {...strong}>Logins</Text>
-            <Box width="xsmall">
-              <Select a11yTitle="Logins period" size="small" options={[logins.period]} value={logins.period} />
-            </Box>
+          <Text size="large" {...strong}>Logins</Text>
+          <Box width="xsmall">
+            <Select a11yTitle="Logins period" size="small" options={[logins.period]} value={logins.period} />
           </Box>
           <Box direction="row" align="center" gap="xxsmall" responsive={false}>
             <Text size="3xl" {...strong}>{logins.value}</Text>
@@ -341,7 +356,7 @@ function UserEngagement() {
       </Card>
       <LoginActivity />
       <Box gap="small">
-        <SectionHeader title="Most Active Users" subtitle={activeUsersNote} />
+        <SectionHeader title="Most active users" subtitle={activeUsersNote} />
         <Box className="accounts-table" overflow={{ horizontal: 'auto' }}>
           <DataTable
             primaryKey="user"
@@ -450,7 +465,7 @@ function Adoption() {
         <Legend items={serviceLaunches} />
       </Box>
       <Box gap="small">
-        <SectionHeader title="Amplitude App Engagement" />
+        <SectionHeader title="Amplitude app engagement" />
         <Box width={{ max: 'xlarge' }} overflow={{ horizontal: 'auto' }}>
           <DataTable
             primaryKey="user"
@@ -540,11 +555,11 @@ export function AccountDetail({ slug, tab }) {
           activeIndex={activeIndex}
           onActive={index => { window.location.hash = `#/accounts/${slug}/${tabs[index].slug}`; }}
         >
-          {tabs.map(({ slug, title }) => {
-            const Content = content[slug];
+          {tabs.map(({ slug: tabSlug, title }) => {
+            const Content = content[tabSlug];
             return (
-              <Tab key={slug} title={title}>
-                <Content />
+              <Tab key={tabSlug} title={title}>
+                <Content slug={slug} />
               </Tab>
             );
           })}
