@@ -26,7 +26,7 @@ function Dashboard() {
             <Box as="ul" margin="none" pad={{ left: 'medium' }}>
               <li><Text><Text weight="bold">9 out of 15 workspaces</Text> with no paid subscription; no subscriptions due for renewal in the next 90 days.</Text></li>
               <li><Text>15 workspaces with security gaps (MFA/SSO/IP).</Text></li>
-              <li><Text>Start with <Anchor href={accountHref('MERIDIAN BANK')} label="MERIDIAN BANK" /> and <Anchor href={accountHref('Harbor Bank')} label="Harbor Bank today." /></Text></li>
+              <li><Text>Start with <Anchor href={accountHref('ALPHA BANK')} label="ALPHA BANK" /> and <Anchor href={accountHref('Optima Bank')} label="Optima Bank today." /></Text></li>
             </Box>
           </Box>
           <Box direction="row" gap="small" wrap style={{ rowGap: hpe.global.edgeSize.small }}>

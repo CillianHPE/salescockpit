@@ -1,9 +1,9 @@
 import { accounts as overviewAccounts } from './data';
 
 // Values transcribed from the 5 "Details" Figma frames (Summary, User engagement,
-// Adoption, Configuration, Subscriptions) for the Northwind Telecom record.
+// Adoption, Configuration, Subscriptions) for the Cosmote record.
 const account = {
-  name: 'Northwind Telecom',
+  name: 'Cosmote',
   subtitle: 'Telecommunications · Athens, Greece',
   status: 'Neutral',
   meta: 'Created 2023-07-10 · 59047709f1a4422a9bfd7e9d3c4cf5b6',
@@ -91,16 +91,9 @@ export const loginNote = 'Counts are platform access events from customerusers h
 
 const activeUsersNote = '3 of 37 account users are Power User or Active · Feature export: 2026-10-19.';
 const activeUsers = [
-  ['T6ggNdXQ@meridian.example', 'Private Cloud AI Administrator:…', 3, 'Yes', 'Excessive login attempts', '10:42 AM', 7],
-  ['FGzTTdYa@lakeside.example', 'Private Cloud AI Cloud Administrator:…', 7, 'Yes', 'Excessive login attempts', '10:35 AM', 10],
-  ['s7fT5SfK@lakeside.example', 'Workspace Administrator:…', 1, 'Yes', '--', '10:21 AM', 4],
-  ['USKP3EcC@crestline.example', 'Private Cloud AI Administrator:…', 9, 'Yes', '--', '10:08 AM', 11],
-  ['Mxany62H@bluewater.example', 'Private Cloud AI Cloud Administrator:…', 4, 'No', '--', '9:54 AM', 2],
-  ['HEnWLnpE@crestline.example', 'Workspace Administrator:…', 10, 'No', '--', '9:40 AM', 9],
-  ['2ueq7RQw@polaris.example', 'Private Cloud AI Administrator:…', 6, 'No', '--', '9:26 AM', 6],
-  ['bXF7Jdue@polaris.example', 'Private Cloud AI Cloud Administrator:…', 2, 'Yes', '--', '9:12 AM', 1],
-  ['MmNcWEat@crestline.example', 'Workspace Administrator:…', 8, 'Yes', '--', '8:58 AM', 7],
-  ['9cwbkEHq@crestline.example', 'Private Cloud AI Administrator:…', 5, 'Yes', '--', '8:44 AM', 12],
+  ['NYD6O6Hn@telekom.gr', 'Private Cloud AI Administrator:…', 3, 'Yes', 'Excessive login attempts', '10:42 AM', 7],
+  ['EMvNBF/l@telekom.gr', 'Private Cloud AI Cloud Administrator:…', 7, 'Yes', 'Excessive login attempts', '10:35 AM', 10],
+  ['4KmkqAOz@telekom.gr', 'Workspace Administrator:…', 1, 'Yes', '--', '10:21 AM', 4],
 ].map(([user, role, more, mfa, anomaly, time, accessDays]) => ({
   user, roles: ['Administrator:', role], more, mfa, tier: 'Active', anomaly,
   lastAccess: `Nov 9, 2026, ${time}`, accessDays,
@@ -132,11 +125,11 @@ const serviceLaunches = [
 ];
 
 const appEngagement = [
-  ['2ueq7RQw@polaris.example', 10, 10],
-  ['bXF7Jdue@polaris.example', 10, 10],
-  ['geLBGQg6@polaris.example', 4, 4],
-  ['WcMdTVbk@polaris.example', 11, 11],
-  ['PAq7Ttu2@polaris.example', 2, 2],
+  ['NYD6O6Hn@telekom.gr', 10, 10],
+  ['EMvNBF/l@telekom.gr', 10, 10],
+  ['4KmkqAOz@telekom.gr', 4, 4],
+  ['H7Uj1K3/@telekom.gr', 11, 11],
+  ['/BXQz469@telekom.gr', 2, 2],
 ].map(([user, clicks, days]) => ({ user, app: 'OpsRamp', clicks, days }));
 
 const configuration = [
@@ -167,7 +160,7 @@ const subscriptions = [
 
 export const accountSlug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// The Northwind Telecom record as designed in Figma.
+// The Cosmote record as designed in Figma.
 const figmaRecord = {
   account, health, snapshot, nextSteps, securityGaps, permissionAnomalies, loginAnomalies, userKpis, logins, tierMeter, loginActivity,
   activeUsersNote, activeUsers, adoptionChecks, provisionedApps, serviceLaunches, appEngagement,
@@ -176,19 +169,19 @@ const figmaRecord = {
 };
 
 // ---------------------------------------------------------------------------
-// Sample data. Every account other than Northwind Telecom has no detail design in Figma, so
+// Sample data. Every account other than Cosmote has no detail design in Figma, so
 // its record is generated here: seeded by the account name (stable between
 // reloads) and anchored to the account's Overview row where one exists.
 // ---------------------------------------------------------------------------
 
 // Accounts that appear on the Accounts page but not in the Overview table.
 const extraAccounts = [{
-  name: 'Polaris Telecom (GR)', score: 27, status: 'At risk', paid: 4, devices: '12 / 40', lastLogin: '3 days ago',
+  name: 'Telekom (GR)', score: 27, status: 'At risk', paid: 4, devices: '12 / 40', lastLogin: '3 days ago',
   industry: 'Telecommunications',
 }];
 
 // Accounts page names that refer to an Overview account under a longer name.
-const aliases = { 'lakeside-college': 'lakeside-college-hpe-greenlake' };
+const aliases = { 'anatolia-college': 'anatolia-college-hpe-greenlake' };
 
 const cities = ['Athens, Greece', 'Thessaloniki, Greece', 'Piraeus, Greece', 'Heraklion, Greece', 'Patras, Greece'];
 const anomalyTitles = ['Excessive logins', 'High login frequency', 'Unusual sign-in location', 'Multiple failed sign-ins'];
@@ -356,7 +349,7 @@ function sampleDetail(base) {
   };
 }
 
-const records = new Map([['northwind-telecom', figmaRecord]]);
+const records = new Map([['cosmote', figmaRecord]]);
 const bases = new Map(
   [...overviewAccounts, ...extraAccounts].map(base => [accountSlug(base.name), base]),
 );
