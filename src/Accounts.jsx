@@ -66,7 +66,7 @@ export function Accounts() {
         }}
       >
         <Toolbar>
-          <DataSearch />
+          <DataSearch placeholder="Search accounts" />
           <DataFilters layer />
         </Toolbar>
         <DataSummary />
